@@ -111,6 +111,70 @@ def monthly_financial_summary(
         "by_category": by_category
     }
 
+@router.get("/monthly-flow")
+def monthly_financial_flow(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    income_results = db.query(
+        func.extract("year", Income.date).label("year"),
+        func.extract("month", Income.date).label("month"),
+        func.sum(Income.amount).label("total")
+    ).filter(
+        Income.user_id == current_user.id
+    ).group_by(
+        func.extract("year", Income.date),
+        func.extract("month", Income.date)
+    ).all()
+
+    expense_results = db.query(
+        func.extract("year", Expense.date).label("year"),
+        func.extract("month", Expense.date).label("month"),
+        func.sum(Expense.amount).label("total")
+    ).filter(
+        Expense.user_id == current_user.id
+    ).group_by(
+        func.extract("year", Expense.date),
+        func.extract("month", Expense.date)
+    ).all()
+
+    income_by_month = {
+        (int(year), int(month)): float(total)
+        for year, month, total in income_results
+    }
+
+    expense_by_month = {
+        (int(year), int(month)): float(total)
+        for year, month, total in expense_results
+    }
+
+    months = set(
+        list(income_by_month.keys()) +
+        list(expense_by_month.keys())
+    )
+
+    months = sorted(months)
+
+    monthly_data = []
+
+    month_names = [
+        "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+        "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
+    ]
+
+    for year, month in months:
+        monthly_data.append({
+            "year": year,
+            "month": month,
+            "label": f"{month_names[month - 1]} {year}",
+            "income": income_by_month.get((year, month), 0),
+            "expense": expense_by_month.get((year, month), 0)
+        })
+
+    return {
+        "months": monthly_data
+    }
+
 @router.get("/analysis")
 def financial_analysis(
     db: Session = Depends(get_db),

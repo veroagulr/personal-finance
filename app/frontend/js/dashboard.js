@@ -9,6 +9,7 @@ document.addEventListener("componentsLoaded", function () {
     }
 
     let expensesChart = null;
+    let financialChart = null;
 
     async function loadFinancialSummary() {
     try {
@@ -108,8 +109,200 @@ document.addEventListener("componentsLoaded", function () {
         console.error("Error:", error);
     }
 }
+async function loadFinancialFlow() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/financial-summary/monthly-flow",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
 
-loadFinancialSummary();
+        const data = await response.json();
+
+        console.log("Flujo financiero:", data);
+
+        if (!response.ok) {
+            console.error(data);
+            return;
+        }
+
+        const months = data.months || [];
+
+        const chartCanvas =
+            document.getElementById("financialChart");
+
+        if (financialChart) {
+            financialChart.destroy();
+            financialChart = null;
+        }
+
+        financialChart = new Chart(chartCanvas, {
+            type: "line",
+
+            data: {
+                labels: months.map(item => item.label),
+
+                datasets: [
+                    {
+                        label: "Ingresos",
+                        data: months.map(item => item.income),
+
+                        borderWidth: 3,
+                        tension: 0.4,
+
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+
+                        fill: true,
+
+                        backgroundColor: "rgba(34, 197, 94, 0.08)",
+                        borderColor: "#22c55e",
+                        pointBackgroundColor: "#22c55e",
+                        pointBorderColor: "#111827",
+                        pointBorderWidth: 2
+                    },
+
+                    {
+                        label: "Gastos",
+                        data: months.map(item => item.expense),
+
+                        borderWidth: 3,
+                        tension: 0.4,
+
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+
+                        fill: true,
+
+                        backgroundColor: "rgba(239, 68, 68, 0.06)",
+                        borderColor: "#ef4444",
+                        pointBackgroundColor: "#ef4444",
+                        pointBorderColor: "#111827",
+                        pointBorderWidth: 2
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "top",
+
+                        align: "end",
+
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: "circle",
+                            padding: 20,
+                            font: {
+                                size: 12,
+                                weight: "500"
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        backgroundColor: "#111c2e",
+
+                        titleColor: "#ffffff",
+                        bodyColor: "#cbd5e1",
+
+                        borderColor: "#26344b",
+                        borderWidth: 1,
+
+                        padding: 12,
+
+                        displayColors: true,
+
+                        callbacks: {
+                            label: function(context) {
+
+                                const value =
+                                    Number(context.raw)
+                                        .toLocaleString("es-PE", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        });
+
+                                return `${context.dataset.label}: S/ ${value}`;
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        grid: {
+                            display: false
+                        },
+
+                        border: {
+                            display: false
+                        },
+
+                        ticks: {
+                            color: "#64748b",
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        border: {
+                            display: false
+                        },
+
+                        grid: {
+                            color: "rgba(148, 163, 184, 0.08)"
+                        },
+
+                        ticks: {
+                            color: "#64748b",
+
+                            padding: 10,
+
+                            font: {
+                                size: 11
+                            },
+
+                            callback: function(value) {
+
+                                return `S/ ${Number(value)
+                                    .toLocaleString("es-PE")}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Error al cargar el flujo financiero:",
+            error
+        );
+    }
+}
 
 const expenseForm = document.getElementById("expenseForm");
 
@@ -308,6 +501,7 @@ async function loadCurrentUser() {
 }
 
 loadFinancialSummary();
+loadFinancialFlow();
 loadCurrentUser();
 
 });

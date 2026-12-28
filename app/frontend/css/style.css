@@ -656,26 +656,47 @@ button:hover {
   height: 100%;
 }
 
-.card-header-custom,
+.card-header-custom {
+    position: relative;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.card-header-custom h3 {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 17px;
+}
+
+.card-header-custom p {
+    margin: 5px 0 0;
+    color: #6f7f98;
+    font-size: 12px;
+}
+
+.card-header-custom .period-button {
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
 .section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
 }
 
-.card-header-custom h3,
 .section-header h3 {
-  margin: 0;
-  color: #f1f5f9;
-  font-size: 17px;
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 17px;
 }
 
-.card-header-custom p,
 .section-header p {
-  margin: 5px 0 0;
-  color: #6f7f98;
-  font-size: 12px;
+    margin: 5px 0 0;
+    color: #6f7f98;
+    font-size: 12px;
 }
 
 .period-button {
@@ -847,7 +868,6 @@ button:hover {
 
 .finance-filters {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 24px;
@@ -902,17 +922,17 @@ button:hover {
   box-shadow: none;
 }
 
-/* Botón Limpiar: en la misma línea horizontal que el buscador y los selects. */
+/* Botón Limpiar: ocupa su propia fila completa, alineado a la izquierda,
+   tal como se ve debajo de los filtros en la captura de referencia. */
 .finance-clear-button {
-  flex-shrink: 0;
-  width: auto;
+  flex-basis: 100%;
+  width: 100%;
   height: 42px;
   padding: 0 15px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 7px;
-  white-space: nowrap;
   background: #111c2e;
   border: 1px solid #26344b;
   border-radius: 8px;

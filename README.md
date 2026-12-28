@@ -1,12 +1,10 @@
 # Personal Finance API · FastAPI + PostgreSQL + JWT
 
-API REST para la gestión de finanzas personales: permite registrar usuarios, administrar ingresos y gastos, consultar un resumen financiero y apoyarse en la API de OpenAI para analizar la información. Los datos se guardan en PostgreSQL, el acceso está protegido con autenticación JWT y la aplicación incluye una interfaz web para usarla desde el navegador.
+Aplicación web para la gestión de finanzas personales. Permite registrar usuarios, administrar ingresos y gastos, consultar un resumen financiero y visualizar información mediante gráficos y estadísticas.
 
-> **Estado: en desarrollo.** Es un proyecto de portafolio en evolución, con el que practico desarrollo backend, modelado de bases de datos, autenticación y consumo de servicios externos. Las funcionalidades listadas en el [estado del proyecto](#estado-del-proyecto-y-próximas-mejoras) pueden cambiar o ampliarse.
+El backend está desarrollado con FastAPI y PostgreSQL, utiliza SQLAlchemy para la gestión de datos y autenticación JWT para proteger el acceso. El frontend está construido con HTML, CSS y JavaScript.
 
-<!-- Agrega una captura del dashboard en docs/dashboard.png y descomenta la línea:
-![Dashboard de finanzas](docs/dashboard.png)
--->
+> **Estado: en desarrollo.** Proyecto de portafolio enfocado en el desarrollo backend, modelado de bases de datos, autenticación, desarrollo frontend y análisis de información financiera.
 
 ## Arquitectura
 
@@ -15,105 +13,187 @@ flowchart LR
     A[Frontend: HTML, CSS y JS] --> B[FastAPI: API REST]
     B --> C[Routers]
     B --> D[Security: JWT]
-    B --> G[ai.py: OpenAI API]
     C --> E[SQLAlchemy ORM]
     E --> F[(PostgreSQL)]
 ```
 
 ## Tecnologías
 
-Python (FastAPI, SQLAlchemy, Pydantic, Uvicorn) · PostgreSQL (pgAdmin) · JWT (python-jose, python-dotenv) · OpenAI API · HTML, CSS y JavaScript · Git/GitHub
+- **Backend:** Python, FastAPI, SQLAlchemy, Pydantic y Uvicorn.
+- **Base de datos:** PostgreSQL y pgAdmin.
+- **Autenticación:** JWT, python-jose y passlib.
+- **Frontend:** HTML, CSS, JavaScript y Bootstrap 5.
+- **Visualización:** Chart.js.
+- **Herramientas:** Git y GitHub.
 
 ## Estructura del repositorio
 
-```
+```text
 personal-finance/
+│
 ├── app/
-│   ├── main.py          # Punto de entrada de la aplicación
-│   ├── database.py      # Conexión y sesión de base de datos
-│   ├── models.py        # Modelos SQLAlchemy (tablas)
-│   ├── schemas.py       # Esquemas Pydantic (validación)
-│   ├── security.py      # Autenticación y JWT
-│   ├── ai.py            # Integración con OpenAI
-│   ├── routers/         # users, incomes, expenses, summary
-│   └── frontend/        # HTML, CSS y JavaScript
+│   ├── frontend/
+│   │   ├── components/
+│   │   ├── css/
+│   │   ├── js/
+│   │   ├── dashboard.html
+│   │   ├── finances.html
+│   │   ├── index.html
+│   │   ├── register.html
+│   │   └── verify.html
+│   │
+│   ├── routers/
+│   │   ├── expenses.py
+│   │   ├── incomes.py
+│   │   ├── summary.py
+│   │   └── users.py
+│   │
+│   ├── __init__.py
+│   ├── database.py
+│   ├── main.py
+│   ├── models.py
+│   ├── schemas.py
+│   └── security.py
+│
+├── venv/
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
 ## Modelo de datos
 
-Tres entidades principales, gestionadas con SQLAlchemy:
+Las entidades principales gestionadas con SQLAlchemy son:
 
-- **Usuario**: credenciales y datos de acceso.
-- **Ingreso** y **Gasto**: movimientos financieros que pertenecen a un usuario.
+- **Usuario:** credenciales y datos de acceso.
+- **Ingreso:** movimientos económicos asociados a un usuario.
+- **Gasto:** movimientos económicos asociados a un usuario.
+
+Cada usuario puede consultar y administrar únicamente sus propios movimientos financieros.
 
 ## Módulos de la API
 
-| Módulo | Archivo | Qué permite |
+| Módulo | Archivo | Funcionalidad |
 |---|---|---|
-| Usuarios | `routers/users.py` | Registro, inicio de sesión y gestión de usuarios |
+| Usuarios | `routers/users.py` | Registro, inicio de sesión y consulta de usuarios |
 | Ingresos | `routers/incomes.py` | Crear, consultar, actualizar y eliminar ingresos |
 | Gastos | `routers/expenses.py` | Crear, consultar, actualizar y eliminar gastos |
-| Resumen | `routers/summary.py` | Consulta resumida de los movimientos financieros |
-| IA | `ai.py` | Análisis de información financiera con OpenAI |
+| Resumen | `routers/summary.py` | Consulta resumida de movimientos financieros |
 
-La documentación interactiva de todos los endpoints se genera automáticamente con Swagger UI en `/docs`.
+La documentación interactiva de los endpoints está disponible mediante Swagger UI en `/docs`.
+
+## Funcionalidades de la aplicación
+
+- Registro e inicio de sesión de usuarios.
+- Autenticación mediante JWT.
+- Protección de rutas y datos por usuario.
+- Registro, consulta, edición y eliminación de ingresos y gastos.
+- Dashboard con resumen de ingresos, gastos y balance.
+- Visualización de información mediante gráficos.
+- Búsqueda y filtrado de movimientos financieros.
+- Componentes reutilizables de navegación.
 
 ## Decisiones de diseño
 
-- **Estructura modular:** un router por recurso, para que `main.py` se mantenga pequeño y sea fácil agregar funcionalidades.
-- **Modelos separados de esquemas:** `models.py` define cómo se guardan los datos y `schemas.py` qué entra y qué sale por la API, así no se exponen campos internos.
-- **ORM en lugar de SQL manual:** SQLAlchemy abstrae el acceso a datos y reduce el riesgo de inyección SQL.
-- **Credenciales fuera del código:** la clave del token, la conexión a la base de datos y la API key de OpenAI viven en variables de entorno.
-- **IA aislada en su propio módulo:** si cambia el proveedor, solo se modifica `ai.py`.
+- **Estructura modular:** routers separados por recurso para facilitar el mantenimiento y la ampliación de la API.
+- **Separación de modelos y esquemas:** SQLAlchemy gestiona la persistencia y Pydantic valida los datos de entrada y salida.
+- **ORM:** SQLAlchemy abstrae las consultas a la base de datos.
+- **Variables de entorno:** las credenciales y configuraciones sensibles se mantienen fuera del código fuente.
+- **Separación frontend/backend:** la interfaz web consume los endpoints de la API REST.
 
-## Cómo ejecutarlo
+## Cómo ejecutar el proyecto
 
-Requisitos: Python 3.10+, PostgreSQL y una API key de OpenAI.
+### Requisitos
+
+- Python 3.10 o superior.
+- PostgreSQL.
+- Visual Studio Code.
+- Extensión Live Server para ejecutar el frontend.
+
+### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/veroagulr/personal-finance.git
 cd personal-finance
+```
+
+### 2. Crear y activar el entorno virtual
+
+```bash
 python -m venv venv
-venv\Scripts\activate
+```
+
+En Windows:
+
+```powershell
+.\venv\Scripts\Activate
+```
+
+### 3. Instalar dependencias
+
+Desde la raíz del proyecto:
+
+```bash
 pip install -r requirements.txt
 ```
 
-1. Crea una base de datos vacía en PostgreSQL (por ejemplo `personal_finance`).
-2. Crea un archivo `.env` en la raíz del proyecto:
+### 4. Configurar las variables de entorno
 
-   ```env
-   DATABASE_URL=postgresql://usuario:contraseña@localhost:5432/personal_finance
-   SECRET_KEY=una_clave_larga_y_aleatoria
-   OPENAI_API_KEY=tu_api_key
-   ```
+Crear un archivo `.env` dentro de `app/` o en la ubicación que utilice actualmente la configuración del backend:
 
-   El archivo `.env` está en `.gitignore`: nunca subas tus claves a GitHub.
-3. Ejecuta la aplicación: `fastapi dev app/main.py`
-4. Abre `http://127.0.0.1:8000` para la interfaz web y `http://127.0.0.1:8000/docs` para la documentación de la API.
+```env
+DATABASE_URL=postgresql://usuario:contraseña@localhost:5432/personal_finance
+SECRET_KEY=una_clave_larga_y_aleatoria
+```
+
+El archivo `.env` debe permanecer en `.gitignore` para evitar publicar credenciales.
+
+### 5. Iniciar el backend
+
+Desde la raíz del proyecto:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+La API estará disponible en:
+
+- API: `http://127.0.0.1:8000`
+- Swagger UI: `http://127.0.0.1:8000/docs`
+
+### 6. Iniciar el frontend
+
+Abrir la carpeta `app/frontend/` en Visual Studio Code y ejecutar `index.html` con Live Server.
 
 ## Estado del proyecto y próximas mejoras
 
-**Implementado**
+### Implementado
 
-- [x] Registro de usuarios y autenticación con JWT
-- [x] Gestión de ingresos y gastos
-- [x] Resumen financiero
-- [x] Integración con OpenAI API
-- [x] Interfaz web básica (acceso y dashboard)
-- [x] Documentación automática con Swagger UI
+- [x] Registro de usuarios y autenticación JWT.
+- [x] Gestión de ingresos y gastos.
+- [x] Operaciones CRUD de movimientos financieros.
+- [x] Resumen financiero.
+- [x] Dashboard con gráficos.
+- [x] Búsqueda y filtros de movimientos.
+- [x] Interfaz web con componentes reutilizables.
+- [x] Documentación automática con Swagger UI.
 
-**En desarrollo / pendiente**
+### Pendiente de desarrollo y mejora
 
-- [ ] Mejorar el dashboard con gráficos
-- [ ] Filtros por fechas y categorías
-- [ ] Estadísticas y análisis de gastos
-- [ ] Ampliar las funcionalidades de IA
-- [ ] Pruebas automatizadas
-- [ ] Reforzar la seguridad (expiración y renovación de tokens)
-- [ ] Despliegue en la nube
+- [ ] Módulo de gestión de categorías.
+- [ ] Análisis financiero y estadísticas avanzadas.
+- [ ] Configuración y preferencias del usuario.
+- [ ] Pruebas automatizadas.
+- [ ] Reforzar la seguridad y gestión de sesiones.
+- [ ] Despliegue en la nube.
+
+### Mejoras futuras
+
+- Integración con una API de inteligencia artificial para generar recomendaciones financieras.
+- Análisis inteligente de patrones de consumo.
+- Predicción de gastos e ingresos.
+- Detección de tendencias financieras.
 
 ## Autora
 
-Veronica Aguilar · Estudiante de Ingeniería de Sistemas · [GitHub](https://github.com/veroagulr) · [LinkedIn](https://www.linkedin.com/in/veronica-aguilar-mendoza-37a2a92a6)
+**Verónica Aguilar** · Estudiante de Ingeniería de Sistemas · [GitHub](https://github.com/veroagulr) · [LinkedIn](https://linkedin.com/in/tu-perfil)
