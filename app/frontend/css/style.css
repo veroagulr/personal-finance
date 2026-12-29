@@ -1349,3 +1349,16 @@ input[type=date]{color-scheme:dark}
  .finance-table td:nth-child(6){grid-area:3/2;justify-self:end}
  .finance-table td.finance-empty{grid-area:auto;grid-column:1/-1;text-align:center}
 }
+
+/* Nombres cortos en la barra inferior */
+@media (max-width:768px){
+ .sidebar-link,.sidebar .logout-button{flex:1 1 0;overflow:hidden}
+ .sidebar-link span,.sidebar .logout-button span{font-size:0!important;line-height:1.3;max-width:100%}
+ .sidebar-link span::after,.sidebar .logout-button span::after{font-size:10px}
+ a.sidebar-link[href="dashboard.html"] span::after{content:"Inicio"}
+ a.sidebar-link[href="finances.html"] span::after{content:"Movim."}
+ a.sidebar-link[href="categories.html"] span::after{content:"Categorías"}
+ a.sidebar-link[href="analysis.html"] span::after{content:"Análisis"}
+ a.sidebar-link[href="settings.html"] span::after{content:"Ajustes"}
+ .sidebar .logout-button span::after{content:"Salir"}
+}
