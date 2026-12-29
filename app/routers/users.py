@@ -8,7 +8,9 @@ from app.schemas import UserCreate, UserResponse, VerifyAccount, LoginRequest
 from app.security import (
     hash_password, verify_password, create_acces_token, get_current_user)
 
-import random
+import secrets
+from app.email import send_code
+from app.schemas import ProfileUpdate, PasswordChange, ResendCode
 from datetime import datetime, timedelta
 
 router = APIRouter(
@@ -22,8 +24,11 @@ def create_user(
     db: Session = Depends(get_db)
 ):
     verification_code = str(
-        random.randint(100000, 999999)
+        secrets.randbelow(900000) + 100000
     )
+
+    if db.query(User).filter((User.email == user.email) | (User.username == user.username)).first():
+        raise HTTPException(409, "El usuario o correo ya está registrado")
 
     new_user = User(
         username = user.username,
@@ -38,10 +43,7 @@ def create_user(
     db.commit()
     db.refresh(new_user)
 
-    print(
-        f"Codigo de verificacion para {user.email}: "
-        f"{verification_code}"
-    )
+    send_code(user.email, verification_code)
 
     return new_user
 
@@ -106,14 +108,10 @@ def login(
             detail="Invalid email or password"
         )
 
-    if not verify_password(
-        data.password,
-        user.password
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Account not verified"
-        )
+    if not verify_password(data.password, user.password):
+        raise HTTPException(401, "Invalid email or password")
+    if not user.is_verified:
+        raise HTTPException(403, "Account not verified")
     access_token = create_acces_token({
         "sub": str(user.id)
     })
@@ -132,3 +130,29 @@ def get_me(
         "username": current_user.username,
         "email": current_user.email
     }
+
+@router.post("/resend-code")
+def resend_code(data: ResendCode, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == data.email).first()
+    if user and not user.is_verified:
+        user.verification_code = str(secrets.randbelow(900000) + 100000)
+        user.verification_expires = datetime.utcnow() + timedelta(minutes=10)
+        db.commit()
+        send_code(user.email, user.verification_code)
+    return {"message": "Si la cuenta está pendiente, se envió un nuevo código"}
+
+@router.put("/me")
+def update_me(data: ProfileUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if db.query(User).filter(User.username == data.username, User.id != current_user.id).first():
+        raise HTTPException(409, "Ese nombre de usuario ya existe")
+    current_user.username = data.username
+    db.commit()
+    return {"message": "Perfil actualizado"}
+
+@router.put("/me/password")
+def change_password(data: PasswordChange, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if not verify_password(data.current_password, current_user.password):
+        raise HTTPException(400, "La contraseña actual es incorrecta")
+    current_user.password = hash_password(data.new_password)
+    db.commit()
+    return {"message": "Contraseña actualizada"}

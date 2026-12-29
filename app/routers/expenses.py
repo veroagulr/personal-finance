@@ -69,67 +69,6 @@ def get_expenses(
 
     return expenses
 
-@router.get("/stats")
-def get_expense_stats(
-      db: Session = Depends(get_db)
-):
-      total = db.query(
-            func.sum(Expense.amount)
-      ).scalar()
-
-      category_results = db.query(
-            Expense.category,
-            func.sum(Expense.amount)
-      ).group_by(
-            Expense.category
-      ).all()
-
-      by_category = {
-            category: amount
-            for category, amount in category_results
-      }
-
-      return{
-            "total": total or 0,
-            "by_category": by_category
-      }
-
-@router.get("/stats/month")
-def get_monthly_expenses(
-      year: int,
-      month: int,
-      db: Session = Depends(get_db)
-):
-      total = db.query(
-            func.sum(Expense.amount)
-      ).filter(
-            func.extract("year", Expense.date) == year,
-            func.extract("month", Expense.date) == month
-      ).scalar()
-
-      category_results = db.query(
-            Expense.category,
-            func.sum(Expense.amount)
-      ).filter(
-            func.extract("year", Expense.date) == year,
-            func.extract("month", Expense.date) == month
-      ).group_by(
-            Expense.category
-      ).all()
-
-      by_category = {
-            category: amount
-            for category, amount in category_results
-      }
-
-      return {
-            "year": year,
-            "month": month,
-            "total": total or 0,
-            "by_category": by_category
-      }
-
-
 @router.get("/{expense_id}", response_model=ExpenseResponse)
 def get_expense(
       expense_id: int, 
