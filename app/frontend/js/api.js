@@ -17,6 +17,7 @@ async function api(path, method = "GET", body) {
 
 function logout() {
     localStorage.removeItem("access_token");
+    sessionStorage.clear();
     location.href = "index.html";
 }
 
@@ -25,4 +26,13 @@ async function fetchAll(path) {
     let all = [], page = 1, rows;
     do { rows = await api(`${path}?limit=100&page=${page++}`); all = all.concat(rows); } while (rows.length === 100);
     return all;
+}
+
+// Muestra al instante lo último cargado y luego lo actualiza
+async function cached(path, render) {
+    const old = sessionStorage.getItem(path);
+    if (old) render(JSON.parse(old));
+    const data = await api(path);
+    sessionStorage.setItem(path, JSON.stringify(data));
+    render(data);
 }
