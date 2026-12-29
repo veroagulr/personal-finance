@@ -106,7 +106,7 @@ La documentación interactiva de los endpoints está disponible mediante Swagger
 
 ## Cómo ejecutar el proyecto
 
-Requisitos: Python 3.10+ y PostgreSQL. Crea la base de datos `finanzas` y copia `.env.example` como `.env` con tus datos.
+Requisitos: Python 3.10+ y PostgreSQL. Crea la base de datos `finanzas` y un archivo `.env` en la raíz con `DATABASE_URL=postgresql://usuario:clave@localhost:5432/finanzas` y `SECRET_KEY=un_texto_largo_y_aleatorio`.
 
 ```bash
 python -m venv venv
@@ -115,7 +115,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Abre `http://127.0.0.1:8000` (aplicación) o `/docs` (Swagger). Las variables se configuran en `.env` (ver `.env.example`). Sin SMTP, el código de verificación aparece en la consola.
+Abre `http://127.0.0.1:8000` (aplicación) o `/docs` (Swagger). Las variables se configuran en `.env`. Sin SMTP, el código de verificación aparece en la consola.
 
 Pruebas: `pip install pytest` y `python -m pytest`.
 
