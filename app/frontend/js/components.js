@@ -14,20 +14,37 @@ async function fillSelects() {
     }
 }
 
-(async function () {
-    if (!localStorage.getItem("access_token")) return logout();
-    await Promise.all([
-        loadComponent("sidebar-container", "components/sidebar.html"),
-        loadComponent("topbar-container", "components/topbar.html")
-    ]);
-    const page = location.pathname.split("/").pop();
-    document.querySelectorAll(".sidebar-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === page));
-    document.getElementById("logoutButton").addEventListener("click", logout);
-    document.dispatchEvent(new Event("componentsLoaded"));
-    const user = await api("/users/me");
+const PARTS = { "sidebar-container": "components/sidebar.html", "topbar-container": "components/topbar.html" };
+
+function showUser(user) {
     document.getElementById("userName").textContent = user.username;
     document.getElementById("userEmail").textContent = user.email;
     document.getElementById("userAvatar").textContent =
         document.getElementById("topUserAvatar").textContent = user.username[0].toUpperCase();
+}
+
+function markActive() {
+    const page = location.pathname.split("/").pop();
+    document.querySelectorAll(".sidebar-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === page));
+}
+
+// El menú guardado se pinta de inmediato, antes de que se vea la página
+for (const [id, path] of Object.entries(PARTS)) {
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = sessionStorage.getItem(path) || "";
+}
+markActive();
+
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!localStorage.getItem("access_token")) return logout();
+    await Promise.all(Object.entries(PARTS).map(async ([id, path]) => {
+        if (sessionStorage.getItem(path)) return;
+        await loadComponent(id, path);
+        sessionStorage.setItem(path, document.getElementById(id).innerHTML);
+    }));
+    markActive();
+    document.getElementById("logoutButton").addEventListener("click", logout);
+    document.dispatchEvent(new Event("componentsLoaded"));
+    await cached("/users/me", showUser);
     await fillSelects();
-})();
+});

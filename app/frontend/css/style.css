@@ -1362,3 +1362,8 @@ input[type=date]{color-scheme:dark}
  a.sidebar-link[href="settings.html"] span::after{content:"Ajustes"}
  .sidebar .logout-button span::after{content:"Salir"}
 }
+
+/* ===== Sin parpadeo al cambiar de página ===== */
+@view-transition{navigation:auto}
+html{background:#090b14;color-scheme:dark}
+.dashboard-container,.page-header,.dashboard-card,.stat-card,.category-item,.finance-table tbody tr{animation:none!important}
