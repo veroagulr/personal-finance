@@ -33,6 +33,8 @@ async function cached(path, render) {
     const old = sessionStorage.getItem(path);
     if (old) render(JSON.parse(old));
     const data = await api(path);
-    sessionStorage.setItem(path, JSON.stringify(data));
+    const fresh = JSON.stringify(data);
+    if (fresh === old) return; // sin cambios: no se vuelve a dibujar
+    sessionStorage.setItem(path, fresh);
     render(data);
 }
