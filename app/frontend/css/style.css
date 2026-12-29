@@ -1367,3 +1367,19 @@ input[type=date]{color-scheme:dark}
 @view-transition{navigation:auto}
 html{background:#090b14;color-scheme:dark}
 .dashboard-container,.page-header,.dashboard-card,.stat-card,.category-item,.finance-table tbody tr{animation:none!important}
+
+/* ===== Cambio de opción en el menú ===== */
+.sidebar{view-transition-name:menu}
+.topbar{view-transition-name:barra}
+.sidebar-link.active{view-transition-name:activo}
+.sidebar-link:hover{transform:none}
+::view-transition-group(*){animation-duration:.28s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+::view-transition-group(activo){z-index:5}
+/* El menú y la barra no parpadean: solo cambia el contenido */
+::view-transition-old(menu),::view-transition-old(barra){display:none}
+::view-transition-new(menu),::view-transition-new(barra){animation:none}
+::view-transition-old(root){animation:salir .12s ease both}
+::view-transition-new(root){animation:entrar .22s ease .05s both}
+@keyframes salir{to{opacity:0}}
+@keyframes entrar{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
