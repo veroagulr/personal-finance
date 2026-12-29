@@ -14,7 +14,7 @@ verifyForm.addEventListener("submit", async function(event) {
     const code = document.getElementById("code").value;
 
     try {
-        const response = await fetch("http://127.0.0.1:8000/users/verify", {
+        const response = await fetch( API + "/users/verify", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -44,4 +44,10 @@ verifyForm.addEventListener("submit", async function(event) {
         console.error(error);
         message.textContent = "No se pudo conectar con el servidor";
     }
+});
+
+document.getElementById("resend").addEventListener("click", async () => {
+    try {
+        message.textContent = (await api("/users/resend-code", "POST", { email: document.getElementById("email").value })).message;
+    } catch (e) { message.textContent = e.message; }
 });

@@ -14,7 +14,7 @@ document.addEventListener("componentsLoaded", function () {
     async function loadFinancialSummary() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/financial-summary",
+            API + "/financial-summary",
             {
                 method: "GET",
                 headers: {
@@ -112,7 +112,7 @@ document.addEventListener("componentsLoaded", function () {
 async function loadFinancialFlow() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/financial-summary/monthly-flow",
+            API + "/financial-summary/monthly-flow",
             {
                 method: "GET",
                 headers: {
@@ -130,7 +130,7 @@ async function loadFinancialFlow() {
             return;
         }
 
-        const months = data.months || [];
+        const months = (data.months || []).slice(-6);
 
         const chartCanvas =
             document.getElementById("financialChart");
@@ -326,7 +326,7 @@ expenseForm.addEventListener("submit", async function(event) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/expenses",
+            API + "/expenses",
             {
                 method: "POST",
                 headers: {
@@ -355,7 +355,7 @@ expenseForm.addEventListener("submit", async function(event) {
 
         expenseForm.reset();
 
-        loadFinancialSummary();
+        document.dispatchEvent(new Event("changed"));
 
     } catch (error) {
         console.error("Error:", error);
@@ -387,7 +387,7 @@ incomeForm.addEventListener("submit", async function(event) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/incomes",
+            API + "/incomes",
             {
                 method: "POST",
                 headers: {
@@ -416,7 +416,7 @@ incomeForm.addEventListener("submit", async function(event) {
 
         incomeForm.reset();
 
-        loadFinancialSummary();
+        document.dispatchEvent(new Event("changed"));
 
     } catch (error) {
         console.error("Error:", error);
@@ -426,82 +426,12 @@ incomeForm.addEventListener("submit", async function(event) {
     }
 });
 
-const logoutButton = document.getElementById("logoutButton");
-
-logoutButton.addEventListener("click", function () {
-    localStorage.removeItem("access_token");
-    window.location.href = "index.html";
-});
-
-// ==========================================
-// OBTENER USUARIO AUTENTICADO
-// ==========================================
-
-async function loadCurrentUser() {
-
-    const token = localStorage.getItem("access_token");
-
-    // Si no existe token, regresar al login
-    if (!token) {
-        window.location.href = "index.html";
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            "http://127.0.0.1:8000/users/me",
-            {
-                method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }
-        );
-
-        if (!response.ok) {
-
-            // Token inválido o expirado
-            localStorage.removeItem("access_token");
-
-            window.location.href = "index.html";
-
-            return;
-        }
-
-        const user = await response.json();
-
-        console.log("Usuario autenticado:", user);
-
-        // Mostrar nombre
-        document.getElementById("userName").textContent =
-            user.username;
-
-        // Mostrar correo
-        document.getElementById("userEmail").textContent =
-            user.email;
-
-        // Obtener primera letra del usuario
-        const initial =
-            user.username.charAt(0).toUpperCase();
-
-        document.getElementById("userAvatar").textContent =
-            initial;
-
-        document.getElementById("topUserAvatar").textContent =
-            initial;
-
-    } catch (error) {
-
-        console.error(
-            "Error al obtener el usuario:",
-            error
-        );
-    }
+function refresh() {
+    if (!document.getElementById("totalIncome")) return;
+    loadFinancialSummary();
+    loadFinancialFlow();
 }
-
-loadFinancialSummary();
-loadFinancialFlow();
-loadCurrentUser();
+document.addEventListener("changed", refresh);
+refresh();
 
 });

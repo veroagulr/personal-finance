@@ -4,7 +4,7 @@ Aplicación web para la gestión de finanzas personales. Permite registrar usuar
 
 El backend está desarrollado con FastAPI y PostgreSQL, utiliza SQLAlchemy para la gestión de datos y autenticación JWT para proteger el acceso. El frontend está construido con HTML, CSS y JavaScript.
 
-> **Estado: en desarrollo.** Proyecto de portafolio enfocado en el desarrollo backend, modelado de bases de datos, autenticación, desarrollo frontend y análisis de información financiera.
+> Proyecto de portafolio enfocado en el desarrollo backend, modelado de bases de datos, autenticación, desarrollo frontend y análisis de información financiera.
 
 ## Arquitectura
 
@@ -44,18 +44,21 @@ personal-finance/
 │   │
 │   ├── routers/
 │   │   ├── expenses.py
+│   │   ├── categories.py
 │   │   ├── incomes.py
 │   │   ├── summary.py
 │   │   └── users.py
 │   │
 │   ├── __init__.py
+│   ├── config.py
+│   ├── email.py
 │   ├── database.py
 │   ├── main.py
 │   ├── models.py
 │   ├── schemas.py
 │   └── security.py
 │
-├── venv/
+├── tests/
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -103,97 +106,29 @@ La documentación interactiva de los endpoints está disponible mediante Swagger
 
 ## Cómo ejecutar el proyecto
 
-### Requisitos
-
-- Python 3.10 o superior.
-- PostgreSQL.
-- Visual Studio Code.
-- Extensión Live Server para ejecutar el frontend.
-
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/veroagulr/personal-finance.git
-cd personal-finance
-```
-
-### 2. Crear y activar el entorno virtual
+Requisitos: Python 3.10+ y PostgreSQL. Crea la base de datos `finanzas` y copia `.env.example` como `.env` con tus datos.
 
 ```bash
 python -m venv venv
-```
-
-En Windows:
-
-```powershell
-.\venv\Scripts\Activate
-```
-
-### 3. Instalar dependencias
-
-Desde la raíz del proyecto:
-
-```bash
+venv\Scripts\activate        # Linux/Mac: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 4. Configurar las variables de entorno
-
-Crear un archivo `.env` dentro de `app/` o en la ubicación que utilice actualmente la configuración del backend:
-
-```env
-DATABASE_URL=postgresql://usuario:contraseña@localhost:5432/personal_finance
-SECRET_KEY=una_clave_larga_y_aleatoria
-```
-
-El archivo `.env` debe permanecer en `.gitignore` para evitar publicar credenciales.
-
-### 5. Iniciar el backend
-
-Desde la raíz del proyecto:
-
-```bash
 uvicorn app.main:app --reload
 ```
 
-La API estará disponible en:
+Abre `http://127.0.0.1:8000` (aplicación) o `/docs` (Swagger). Las variables se configuran en `.env` (ver `.env.example`). Sin SMTP, el código de verificación aparece en la consola.
 
-- API: `http://127.0.0.1:8000`
-- Swagger UI: `http://127.0.0.1:8000/docs`
+Pruebas: `pip install pytest` y `python -m pytest`.
 
-### 6. Iniciar el frontend
+## Funciones implementadas
 
-Abrir la carpeta `app/frontend/` en Visual Studio Code y ejecutar `index.html` con Live Server.
+Registro con verificación y reenvío de código, JWT, CRUD de ingresos y gastos, categorías personalizadas, dashboard, análisis y consejos basados en reglas, configuración de perfil y contraseña, pruebas y CI.
 
-## Estado del proyecto y próximas mejoras
+## Mejoras futuras
 
-### Implementado
-
-- [x] Registro de usuarios y autenticación JWT.
-- [x] Gestión de ingresos y gastos.
-- [x] Operaciones CRUD de movimientos financieros.
-- [x] Resumen financiero.
-- [x] Dashboard con gráficos.
-- [x] Búsqueda y filtros de movimientos.
-- [x] Interfaz web con componentes reutilizables.
-- [x] Documentación automática con Swagger UI.
-
-### Pendiente de desarrollo y mejora
-
-- [ ] Módulo de gestión de categorías.
-- [ ] Análisis financiero y estadísticas avanzadas.
-- [ ] Configuración y preferencias del usuario.
-- [ ] Pruebas automatizadas.
-- [ ] Reforzar la seguridad y gestión de sesiones.
-- [ ] Despliegue en la nube.
-
-### Mejoras futuras
-
-- Integración con una API de inteligencia artificial para generar recomendaciones financieras.
-- Análisis inteligente de patrones de consumo.
-- Predicción de gastos e ingresos.
-- Detección de tendencias financieras.
+- Recomendaciones y predicción de gastos con inteligencia artificial.
+- Recuperación de contraseña, presupuestos y exportación a CSV.
+- Migraciones con Alembic y despliegue en la nube.
 
 ## Autora
 
-**Verónica Aguilar** · Estudiante de Ingeniería de Sistemas · [GitHub](https://github.com/veroagulr) · [LinkedIn](https://linkedin.com/in/tu-perfil)
+**Verónica Aguilar** · Estudiante de Ingeniería de Sistemas · [GitHub](https://github.com/veroagulr)

@@ -1,164 +1,33 @@
-async function loadComponent(containerId, componentPath) {
+async function loadComponent(id, path) {
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = await (await fetch(path)).text();
+}
 
-    const container = document.getElementById(containerId);
-
-    if (!container) {
-        console.error(
-            `No existe el contenedor: ${containerId}`
-        );
-
-        return;
-    }
-
-    try {
-
-        const response = await fetch(componentPath);
-
-        if (!response.ok) {
-            throw new Error(
-                `No se pudo cargar ${componentPath}`
-            );
-        }
-
-        const html = await response.text();
-
-        container.innerHTML = html;
-
-        async function loadComponent(containerId, componentPath) {
-
-            const container = document.getElementById(containerId);
-
-            if (!container) {
-                console.error(
-                    `No existe el contenedor: ${containerId}`
-                );
-
-                return;
-            }
-
-            try {
-
-                const response = await fetch(componentPath);
-
-                if (!response.ok) {
-                    throw new Error(
-                        `No se pudo cargar ${componentPath}`
-                    );
-                }
-
-                const html = await response.text();
-
-                container.innerHTML = html;
-
-            } catch (error) {
-
-                console.error(
-                    `Error cargando ${componentPath}:`,
-                    error
-                );
-
-            }
-        }
-
-
-        function setActiveSidebarLink() {
-
-            const currentPage =
-                window.location.pathname
-                    .split("/")
-                    .pop();
-
-
-            const sidebarLinks =
-                document.querySelectorAll(
-                    ".sidebar-link"
-                );
-
-
-            sidebarLinks.forEach(function (link) {
-
-                const linkPage =
-                    link.getAttribute("href");
-
-                if (linkPage === currentPage) {
-
-                    link.classList.add("active");
-
-                } else {
-
-                    link.classList.remove("active");
-
-                }
-
-            });
-
-        }
-
-
-        async function loadComponents() {
-
-            await Promise.all([
-
-                loadComponent(
-                    "sidebar-container",
-                    "components/sidebar.html"
-                ),
-
-                loadComponent(
-                    "topbar-container",
-                    "components/topbar.html"
-                )
-
-            ]);
-
-
-            setActiveSidebarLink();
-
-
-            document.dispatchEvent(
-                new Event("componentsLoaded")
-            );
-
-        }
-
-
-        loadComponents();
-
-
-        
-
-    } catch (error) {
-
-        console.error(
-            `Error cargando ${componentPath}:`,
-            error
-        );
-
+async function fillSelects() {
+    const list = await api("/categories");
+    const selects = { expenseCategory: "expense", editCategory: "expense", incomeSource: "income", editSource: "income" };
+    for (const [id, kind] of Object.entries(selects)) {
+        const select = document.getElementById(id);
+        if (!select) continue;
+        select.length = 1;
+        list.filter(c => c.kind === kind).forEach(c => select.add(new Option(c.name, c.name)));
     }
 }
 
-
-async function loadComponents() {
-
+(async function () {
+    if (!localStorage.getItem("access_token")) return logout();
     await Promise.all([
-
-        loadComponent(
-            "sidebar-container",
-            "components/sidebar.html"
-        ),
-
-        loadComponent(
-            "topbar-container",
-            "components/topbar.html"
-        )
-
+        loadComponent("sidebar-container", "components/sidebar.html"),
+        loadComponent("topbar-container", "components/topbar.html")
     ]);
-
-    // Avisamos que Sidebar y Topbar ya están cargados
-    document.dispatchEvent(
-        new Event("componentsLoaded")
-    );
-}
-
-
-loadComponents();
+    const page = location.pathname.split("/").pop();
+    document.querySelectorAll(".sidebar-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === page));
+    document.getElementById("logoutButton").addEventListener("click", logout);
+    document.dispatchEvent(new Event("componentsLoaded"));
+    const user = await api("/users/me");
+    document.getElementById("userName").textContent = user.username;
+    document.getElementById("userEmail").textContent = user.email;
+    document.getElementById("userAvatar").textContent =
+        document.getElementById("topUserAvatar").textContent = user.username[0].toUpperCase();
+    await fillSelects();
+})();

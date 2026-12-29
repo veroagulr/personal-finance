@@ -7,12 +7,12 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from sqlalchemy.orm import Session
 
+from app.config import SECRET_KEY
 from app.database import get_db
 from app.models import User
 
 security = HTTPBearer()
 
-SECRET_KEY = "CLAVESECRETA"
 ALGORITMO = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 

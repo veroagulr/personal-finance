@@ -1171,3 +1171,141 @@ button:hover {
     min-width: 0;
   }
 }
+/* ===== Diseño mejorado ===== */
+:root{--bg:#090b14;--card:#121625;--line:#232941;--text:#eef0f8;--muted:#949bb5;--brand:#6d5dfc;--brand2:#22c3a6}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(109,93,252,.14),transparent),var(--bg);background-attachment:fixed;color:var(--text)}
+.login-container{min-height:100vh;padding:20px}
+.login-card{width:min(420px,100%);padding:40px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);border-top:3px solid var(--brand)}
+.login-card h1{font-size:28px;letter-spacing:-.5px}
+.subtitle,.page-header p,.card-header-custom p,.stat-description{color:var(--muted)}
+.form-group input,.form-control,.form-select{background-color:#0c101c;border:1px solid var(--line);border-radius:10px;color:var(--text);min-height:44px}
+.form-group input:focus,.form-control:focus,.form-select:focus{background-color:#0c101c;color:var(--text);border-color:var(--brand);box-shadow:0 0 0 3px rgba(109,93,252,.22);outline:0}
+.login-card button,.btn-primary{background:linear-gradient(135deg,var(--brand),#4f8cff);border:0;border-radius:10px;color:#fff;font-weight:600;min-height:44px}
+.login-card button:hover,.btn-primary:hover{filter:brightness(1.1)}
+.login-card a{color:#a79dff}
+.sidebar{background:#0d101d;border-right-color:var(--line)}
+.topbar{background:rgba(13,16,29,.85);backdrop-filter:blur(10px);border-bottom-color:var(--line);position:sticky;top:0;z-index:900}
+.logo-icon{background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:12px;color:#fff}
+.sidebar-link{border-radius:10px;transition:.2s}
+.sidebar-link:hover{background:rgba(109,93,252,.12);color:#fff}
+.sidebar-link.active{background:linear-gradient(90deg,rgba(109,93,252,.32),rgba(109,93,252,.08));color:#fff;box-shadow:inset 3px 0 var(--brand)}
+.user-avatar{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.page-header h1{font-weight:700;letter-spacing:-.6px}
+.stat-card,.dashboard-card,.finance-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.stat-card{transition:transform .2s,border-color .2s}
+.stat-card:hover{transform:translateY(-4px);border-color:var(--brand)}
+.stat-card h2{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.income-stat{border-top:3px solid #2fd58a}.expense-stat{border-top:3px solid #ff6b7d}.balance-stat{border-top:3px solid var(--brand)}
+.action-btn{border-radius:12px;font-weight:600}
+.finance-table th{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.7px}
+.finance-table tbody tr:hover{background:rgba(109,93,252,.07)}
+.movement-type{border-radius:999px;padding:5px 11px}
+.finance-modal{background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--text)}
+@media (max-width:768px){
+ .app-layout{flex-direction:column}
+ .sidebar{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;justify-content:center}
+ .sidebar-section{display:flex;margin:0;padding:6px}
+ .sidebar-bottom{width:auto;margin:0;border:0}
+ .main-content{margin-left:0;width:100%}
+ .page-header{flex-direction:column;align-items:flex-start;gap:14px}
+}
+
+/* ===== v2: alineación, animaciones y detalle por área ===== */
+button{width:auto}
+.login-card form button,.modal-body .btn-danger.w-100,.modal-body .btn-success.w-100,#saveEditButton{width:100%}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes flow{50%{background-position:100% 50%}}
+
+/* Inicio de sesión, registro y verificación */
+.login-container{display:grid;grid-template-columns:minmax(0,460px) minmax(0,420px);justify-content:center;align-content:center;align-items:center;gap:70px;padding:30px}
+.login-container::before{content:"Tu dinero,\A bajo control.\A\A ✓ Registra ingresos y gastos\A ✓ Mira tu balance al instante\A ✓ Entiende en qué gastas";white-space:pre;font-size:19px;line-height:2;font-weight:600;padding:56px 44px;border-radius:28px;color:#fff;background:linear-gradient(130deg,#6d5dfc,#3b82f6,#22c3a6,#6d5dfc);background-size:300% 300%;animation:flow 12s ease infinite,up .6s both;box-shadow:0 30px 70px rgba(76,70,220,.35)}
+.login-card{animation:up .7s .1s both}
+.login-card h1,.login-card .subtitle,.register-link,.login-link,#message{text-align:center}
+.login-card .form-group{margin-bottom:18px;text-align:left}
+.login-card small{display:block;margin-top:6px}
+.password-requirements{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:0;list-style:none;font-size:12px}
+#resend{margin-top:10px;background:transparent;border:1px solid var(--line)}
+
+/* Estructura y encabezados */
+.dashboard-container{width:100%;margin:0 auto}
+.page-header,.dashboard-card{animation:up .5s both}
+.page-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+.page-header h1,.page-header p,.card-header-custom h3,.card-header-custom p{margin:0}
+.header-actions{flex-wrap:wrap}
+.card-header-custom{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;flex-wrap:wrap}
+.card-header-custom .period-button{position:static}
+.dashboard-card{padding:24px;height:100%;transition:border-color .25s}
+.dashboard-card.mb-4{height:auto}
+.dashboard-card:hover{border-color:#3a4270}
+
+/* Tarjetas de resumen */
+.stat-card{height:100%;padding:24px;animation:up .6s both}
+.stats-row>:nth-child(2) .stat-card{animation-delay:.1s}
+.stats-row>:nth-child(3) .stat-card{animation-delay:.2s}
+.stat-header{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;animation:float 4s ease-in-out infinite}
+
+/* Barra superior, menú y botones */
+.search-box input,.finance-search input{min-width:0;height:100%}
+.search-box{transition:border-color .2s,box-shadow .2s}
+.search-box:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(109,93,252,.22)}
+.search-results{background:var(--card);border-color:var(--line);border-radius:14px;animation:up .2s both}
+.sidebar-link:hover{transform:translateX(4px)}
+.action-btn,.btn,.movement-action,.finance-clear-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,filter .15s,box-shadow .2s}
+.action-btn:hover,.btn:hover,.movement-action:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.btn:active,.action-btn:active{transform:scale(.97)}
+.movement-action{width:36px;height:36px;padding:0;border-radius:10px}
+
+/* Movimientos */
+.finance-filters{display:flex;gap:12px;align-items:stretch;margin-bottom:18px}
+.finance-search{flex:1}
+.finance-search,.finance-filter,.finance-clear-button{min-height:44px}
+.finance-table{width:100%}
+.finance-table th,.finance-table td{text-align:left;vertical-align:middle;padding:14px 12px}
+.finance-table th:nth-child(5),.finance-table td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+.finance-table td.finance-empty{text-align:center}
+.movement-actions{display:flex;gap:8px}
+.finance-table tbody tr{animation:up .35s both}
+
+/* Categorías, análisis y configuración */
+#categoryForm,#profileForm,#passwordForm{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:center}
+#categoryForm>*,#profileForm>*,#passwordForm>*{width:100%!important;min-height:44px}
+#list,#metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.category-item{gap:12px;transition:transform .2s,background .2s;animation:up .4s both}
+#list .category-item,#metrics .category-item,#tips .category-item{padding:16px;border:1px solid var(--line);border-radius:14px;background:#0e1220}
+.category-item:hover{transform:translateY(-2px);background:rgba(109,93,252,.09)}
+#metrics strong{font-size:18px;color:#fff}
+#tips .category-item{justify-content:flex-start;border-left:4px solid var(--brand2)}
+.modal.show .modal-content{animation:up .3s both}
+
+/* Adaptación */
+@media (max-width:992px){.login-container{grid-template-columns:minmax(0,420px)}.login-container::before{display:none}}
+@media (max-width:768px){
+ .page-header{flex-direction:column;align-items:flex-start}
+ .finance-filters{flex-direction:column}
+ .dashboard-container{padding:18px 14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* ===== Formularios ===== */
+.finance-modal{overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal.show .finance-modal{animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:none}}
+.finance-modal::before{content:"";height:4px;background:linear-gradient(90deg,var(--brand),var(--brand2),var(--brand));background-size:200% 100%;animation:flow 4s linear infinite}
+#expenseModal .finance-modal::before{background:linear-gradient(90deg,#ff6b7d,#ffb26b)}
+#incomeModal .finance-modal::before{background:linear-gradient(90deg,#2fd58a,#22c3a6)}
+.finance-modal .modal-header{padding:20px 24px;align-items:flex-start;border-color:var(--line)}
+.finance-modal .modal-body{padding:24px}
+.finance-modal .form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;text-align:left}
+.finance-modal label{margin:0;font-size:13px;font-weight:600;color:var(--muted);transition:color .2s}
+.finance-modal .form-group:focus-within label{color:#a79dff}
+.finance-modal .form-control,.finance-modal .form-select{width:100%;height:48px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.finance-modal .form-control:focus,.finance-modal .form-select:focus{transform:translateY(-1px)}
+.input-money{position:relative;width:100%}
+.input-money>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;color:var(--muted);font-weight:600}
+.finance-modal .input-money input{padding-left:44px}
+.finance-modal .btn{min-height:48px;border-radius:12px;font-weight:600;margin-top:6px}
+.finance-modal p:empty{display:none}
+.finance-modal #expenseMessage,.finance-modal #incomeMessage,.finance-modal #editMessage{margin:14px 0 0;padding:10px;border-radius:10px;background:rgba(109,93,252,.14);text-align:center;font-size:13px}
+input[type=date]{color-scheme:dark}

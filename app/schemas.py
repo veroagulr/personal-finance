@@ -103,3 +103,21 @@ class VerifyAccount(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+class CategoryCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    kind: str = Field(pattern="^(expense|income)$")
+
+class ProfileUpdate(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("new_password")
+    @classmethod
+    def strong(cls, value):
+        return UserCreate.validate_password(value)
+
+class ResendCode(BaseModel):
+    email: EmailStr

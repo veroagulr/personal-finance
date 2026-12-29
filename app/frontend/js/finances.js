@@ -23,48 +23,7 @@ async function loadFinancialMovements() {
 
     try {
 
-        const [expensesResponse, incomesResponse] =
-            await Promise.all([
-
-                fetch(
-                    "http://127.0.0.1:8000/expenses",
-                    {
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                ),
-
-                fetch(
-                    "http://127.0.0.1:8000/incomes",
-                    {
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                )
-
-            ]);
-
-
-        if (!expensesResponse.ok || !incomesResponse.ok) {
-
-            console.error(
-                "No se pudieron cargar los movimientos"
-            );
-
-            return;
-        }
-
-
-        expenses = await expensesResponse.json();
-
-        incomes = await incomesResponse.json();
-
-
-        console.log("Gastos:", expenses);
-
-        console.log("Ingresos:", incomes);
+        [expenses, incomes] = await Promise.all([fetchAll("/expenses"), fetchAll("/incomes")]);
 
 
         populateCategoryFilter();
@@ -319,7 +278,7 @@ function renderMovements(movements) {
             <td>
 
                 <strong class="movement-description">
-                    ${movement.description}
+                    ${esc(movement.description)}
                 </strong>
 
             </td>
@@ -348,7 +307,7 @@ function renderMovements(movements) {
 
 
             <td>
-                ${category}
+                ${esc(category)}
             </td>
 
 
@@ -957,7 +916,7 @@ editForm.addEventListener(
             ) {
 
                 url =
-                    `http://127.0.0.1:8000/expenses/${movementToEdit.id}`;
+                    `${API}/expenses/${movementToEdit.id}`;
 
 
                 data = {
@@ -986,7 +945,7 @@ editForm.addEventListener(
             else {
 
                 url =
-                    `http://127.0.0.1:8000/incomes/${movementToEdit.id}`;
+                    `${API}/incomes/${movementToEdit.id}`;
 
 
                 data = {
@@ -1169,7 +1128,7 @@ confirmDeleteButton.addEventListener(
             ) {
 
                 url =
-                    `http://127.0.0.1:8000/expenses/${movementToDelete.id}`;
+                    `${API}/expenses/${movementToDelete.id}`;
 
             }
 
@@ -1181,7 +1140,7 @@ confirmDeleteButton.addEventListener(
             else {
 
                 url =
-                    `http://127.0.0.1:8000/incomes/${movementToDelete.id}`;
+                    `${API}/incomes/${movementToDelete.id}`;
 
             }
 
@@ -1277,3 +1236,4 @@ confirmDeleteButton.addEventListener(
 // =========================================
 
 loadFinancialMovements();
+document.addEventListener("changed", loadFinancialMovements);

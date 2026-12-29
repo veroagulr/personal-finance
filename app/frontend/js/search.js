@@ -19,60 +19,9 @@ document.addEventListener("componentsLoaded", function () {
     let incomes = [];
 
     async function loadSearchData() {
-
-        const token = localStorage.getItem("access_token");
-
-        if (!token) {
-            return;
-        }
-
-        try {
-
-            const [expensesResponse, incomesResponse] =
-                await Promise.all([
-
-                    fetch(
-                        "http://127.0.0.1:8000/expenses",
-                        {
-                            headers: {
-                                "Authorization": `Bearer ${token}`
-                            }
-                        }
-                    ),
-
-                    fetch(
-                        "http://127.0.0.1:8000/incomes",
-                        {
-                            headers: {
-                                "Authorization": `Bearer ${token}`
-                            }
-                        }
-                    )
-
-                ]);
-
-
-            if (expensesResponse.ok) {
-                expenses = await expensesResponse.json();
-            }
-
-
-            if (incomesResponse.ok) {
-                incomes = await incomesResponse.json();
-            }
-
-
-        } catch (error) {
-
-            console.error(
-                "Error cargando datos para búsqueda:",
-                error
-            );
-
-        }
-
+        [expenses, incomes] = await Promise.all([fetchAll("/expenses"), fetchAll("/incomes")]);
     }
-
+    document.addEventListener("changed", loadSearchData);
 
     function showResults(results) {
 
@@ -126,15 +75,11 @@ document.addEventListener("componentsLoaded", function () {
                 <div class="search-result-info">
 
                     <strong>
-                        ${item.description}
+                        ${esc(item.description)}
                     </strong>
 
                     <span>
-                        ${
-                            isExpense
-                                ? item.category || "Sin categoría"
-                                : item.source || "Sin fuente"
-                        }
+                        ${esc(isExpense ? item.category : item.source)}
                     </span>
 
                 </div>
